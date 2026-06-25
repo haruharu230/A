@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BodyMake Support App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="logo-sub">BodyMake Support</p>
+        <h1>見た目重視の筋トレ・ダイエットサポート</h1>
+      </div>
+      <div class="header-actions">
+        <button class="ghost-btn" id="resetAppButton">最初からやり直す</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. プロフィール入力画面 -->
+      <section id="profileScreen" class="screen active">
+        <div class="screen-card narrow">
+          <p class="step-label">STEP 1 / Profile</p>
+          <h2>まずは基本情報を入力してください</h2>
+          <p class="lead">
+            身長・体重・性別・年齢・目標を入力します。ここで入力した内容をもとに、
+            後のフィードバックや目標設定の画面につなげます。
+          </p>
+
+          <div class="form-grid">
+            <label>
+              身長 cm
+              <input type="number" id="heightInput" placeholder="例：170" />
+            </label>
+
+            <label>
+              体重 kg
+              <input type="number" id="weightInput" placeholder="例：65" />
+            </label>
+
+            <label>
+              性別
+              <select id="genderInput">
+                <option value="">選択してください</option>
+                <option value="男性">男性</option>
+                <option value="女性">女性</option>
+                <option value="その他">その他 / 回答しない</option>
+              </select>
+            </label>
+
+            <label>
+              年齢
+              <input type="number" id="ageInput" placeholder="例：22" />
+            </label>
+          </div>
+
+          <label>
+            目標
+            <select id="goalInput">
+              <option value="">選択してください</option>
+              <option value="脂肪を落として引き締めたい">脂肪を落として引き締めたい</option>
+              <option value="筋肉を増やして大きくしたい">筋肉を増やして大きくしたい</option>
+              <option value="今の体型を健康的に維持したい">今の体型を健康的に維持したい</option>
+              <option value="体力づくり・健康管理をしたい">体力づくり・健康管理をしたい</option>
+            </select>
+          </label>
+
+          <label>
+            自由入力メモ
+            <textarea id="goalMemoInput" placeholder="例：夏までに腹筋を見せたい。肩幅を広く見せたい。無理な食事制限はしたくない。"></textarea>
+          </label>
+
+          <div class="action-row">
+            <button class="primary-btn" id="saveProfileButton">次へ：写真アップロード</button>
+          </div>
+
+          <p class="note">
+            ※ 今回はログインやDBを使わないため、入力内容はこのブラウザ内に保存されます。
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. 写真アップロード画面 -->
+      <section id="photoScreen" class="screen">
+        <div class="screen-card narrow">
+          <p class="step-label">STEP 2 / Body Photo</p>
+          <h2>現在の体型写真をアップロードしてください</h2>
+          <p class="lead">
+            ここでは現在の体型写真を登録します。今回はAI加工はまだ行わず、
+            次の画面で「AI生成イメージ風」の候補を表示します。
+          </p>
+
+          <label class="upload-box">
+            <input type="file" id="bodyPhotoInput" accept="image/*" />
+            <span>クリックして写真を選択</span>
+          </label>
+
+          <div class="photo-preview" id="bodyPhotoPreview">
+            <span>写真を選択するとここに表示されます</span>
+          </div>
+
+          <div class="action-row between">
+            <button class="secondary-btn" data-go="profileScreen">戻る</button>
+            <button class="primary-btn" id="goIdealButton">次へ：理想体型を選ぶ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 理想体型選択画面 -->
+      <section id="idealScreen" class="screen">
+        <div class="screen-card">
+          <p class="step-label">STEP 3 / Ideal Body</p>
+          <h2>AIで生成した理想の体型を選択してください</h2>
+          <p class="lead">
+            今回は本物のAI画像生成ではなく、アップロード画像を使ったモック表示です。
+            本実装では、ここをAI画像生成APIに置き換えます。
+          </p>
+
+          <div class="ideal-grid">
+            <article class="ideal-card" data-ideal="cut">
+              <div class="ideal-image cut" id="idealCutImage">
+                <span>写真アップロード後に表示</span>
+              </div>
+              <h3>絞った体型</h3>
+              <p>脂肪を落として、引き締まった見た目を目指す方向け。</p>
+              <button class="select-ideal-btn" data-ideal="cut">この体型を選ぶ</button>
+            </article>
+
+            <article class="ideal-card" data-ideal="bulk">
+              <div class="ideal-image bulk" id="idealBulkImage">
+                <span>写真アップロード後に表示</span>
+              </div>
+              <h3>筋肥大した体型</h3>
+              <p>筋肉量を増やして、身体を大きく見せたい方向け。</p>
+              <button class="select-ideal-btn" data-ideal="bulk">この体型を選ぶ</button>
+            </article>
+
+            <article class="ideal-card" data-ideal="maintain">
+              <div class="ideal-image maintain" id="idealMaintainImage">
+                <span>写真アップロード後に表示</span>
+              </div>
+              <h3>健康的に維持する体型</h3>
+              <p>無理なく健康管理を続けながら、今の体型を整えたい方向け。</p>
+              <button class="select-ideal-btn" data-ideal="maintain">この体型を選ぶ</button>
+            </article>
+          </div>
+
+          <p id="selectedIdealMessage" class="selected-message">まだ理想体型は選択されていません。</p>
+
+          <div class="action-row between">
+            <button class="secondary-btn" data-go="photoScreen">戻る</button>
+            <button class="primary-btn" id="goHomeButton">ホームへ進む</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ホーム画面 -->
+      <section id="homeScreen" class="screen">
+        <div class="home-layout">
+          <aside class="sidebar">
+            <p class="step-label">Home</p>
+            <h2>ホーム</h2>
+            <div class="profile-summary" id="profileSummary"></div>
+            <nav class="side-nav">
+              <button data-go="homeScreen" class="nav-btn active">ホーム</button>
+              <button data-go="mealScreen" class="nav-btn">食事管理</button>
+              <button data-go="workoutScreen" class="nav-btn">筋トレ記録</button>
+              <button data-go="dashboardScreen" class="nav-btn">ダッシュボード</button>
+              <button data-go="communityScreen" class="nav-btn">掲示板</button>
+            </nav>
+          </aside>
+
+          <div class="main-panel">
+            <div class="welcome-card">
+              <p class="step-label">Today</p>
+              <h2 id="welcomeTitle">今日も記録を始めましょう</h2>
+              <p>
+                食事・筋トレ・日々の活動を記録して、自分の目標体型に近づくための行動を整理しましょう。
+              </p>
+            </div>
+
+            <div class="home-menu">
+              <button class="menu-card" data-go="mealScreen">
+                <span>Meal</span>
+                <strong>食事管理ページ</strong>
+                <small>摂取カロリー・タンパク質・メモを記録</small>
+              </button>
+
+              <button class="menu-card" data-go="workoutScreen">
+                <span>Workout</span>
+                <strong>筋トレ記録ページ</strong>
+                <small>種目・重量・回数・セット数を記録</small>
+              </button>
+
+              <button class="menu-card" data-go="dashboardScreen">
+                <span>Dashboard</span>
+                <strong>過去の記録確認ページ</strong>
+                <small>食事・筋トレの記録を一覧で確認</small>
+              </button>
+
+              <button class="menu-card" data-go="communityScreen">
+                <span>Community</span>
+                <strong>掲示板</strong>
+                <small>悩みや今日の記録を共有</small>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 食事管理ページ -->
+      <section id="mealScreen" class="screen">
+        <div class="page-layout">
+          <div class="page-header">
+            <button class="secondary-btn" data-go="homeScreen">ホームへ戻る</button>
+            <div>
+              <p class="step-label">Meal Management</p>
+              <h2>食事管理ページ</h2>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <div class="screen-card">
+              <h3>食事を記録する</h3>
+              <label>日付<input type="date" id="mealDate" /></label>
+              <label>食事内容<input type="text" id="mealName" placeholder="例：鶏胸肉、白米、卵" /></label>
+              <label>摂取カロリー kcal<input type="number" id="mealCalories" placeholder="例：2200" /></label>
+              <label>タンパク質 g<input type="number" id="mealProtein" placeholder="例：100" /></label>
+              <label>メモ<textarea id="mealMemo" placeholder="例：夜は外食だった。昼はタンパク質多め。"></textarea></label>
+              <button class="primary-btn" id="addMealButton">食事を保存</button>
+            </div>
+
+            <div class="screen-card">
+              <h3>直近の食事記録</h3>
+              <div id="latestMeals" class="list-area"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 筋トレ記録ページ -->
+      <section id="workoutScreen" class="screen">
+        <div class="page-layout">
+          <div class="page-header">
+            <button class="secondary-btn" data-go="homeScreen">ホームへ戻る</button>
+            <div>
+              <p class="step-label">Workout Log</p>
+              <h2>筋トレ記録ページ</h2>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <div class="screen-card">
+              <h3>筋トレを記録する</h3>
+              <label>日付<input type="date" id="workoutDate" /></label>
+              <label>種目名<input type="text" id="exerciseName" placeholder="例：ベンチプレス" /></label>
+              <label>部位
+                <select id="bodyPart">
+                  <option value="胸">胸</option>
+                  <option value="背中">背中</option>
+                  <option value="脚">脚</option>
+                  <option value="肩">肩</option>
+                  <option value="腕">腕</option>
+                  <option value="腹筋">腹筋</option>
+                  <option value="全身">全身</option>
+                </select>
+              </label>
+              <label>重量 kg<input type="number" id="exerciseWeight" placeholder="例：60" /></label>
+              <label>回数<input type="number" id="exerciseReps" placeholder="例：10" /></label>
+              <label>セット数<input type="number" id="exerciseSets" placeholder="例：3" /></label>
+              <button class="primary-btn" id="addWorkoutButton">筋トレを保存</button>
+            </div>
+
+            <div class="screen-card">
+              <h3>直近の筋トレ記録</h3>
+              <div id="latestWorkouts" class="list-area"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ダッシュボード -->
+      <section id="dashboardScreen" class="screen">
+        <div class="page-layout">
+          <div class="page-header">
+            <button class="secondary-btn" data-go="homeScreen">ホームへ戻る</button>
+            <div>
+              <p class="step-label">Dashboard</p>
+              <h2>過去の記録確認ページ</h2>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-card">
+              <span>食事記録</span>
+              <strong id="mealCount">0件</strong>
+            </div>
+            <div class="summary-card">
+              <span>筋トレ記録</span>
+              <strong id="workoutCount">0件</strong>
+            </div>
+            <div class="summary-card">
+              <span>理想体型</span>
+              <strong id="idealSummary">未選択</strong>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <div class="screen-card">
+              <h3>食事記録一覧</h3>
+              <div id="dashboardMeals" class="list-area"></div>
+            </div>
+            <div class="screen-card">
+              <h3>筋トレ記録一覧</h3>
+              <div id="dashboardWorkouts" class="list-area"></div>
+            </div>
+          </div>
+
+          <div class="screen-card">
+            <h3>簡易フィードバック</h3>
+            <p class="lead">現在の記録をもとに、ルールベースで簡単なコメントを表示します。</p>
+            <button class="primary-btn" id="generateFeedbackButton">フィードバックを表示</button>
+            <div id="feedbackBox" class="feedback-box">まだフィードバックはありません。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 掲示板 -->
+      <section id="communityScreen" class="screen">
+        <div class="page-layout">
+          <div class="page-header">
+            <button class="secondary-btn" data-go="homeScreen">ホームへ戻る</button>
+            <div>
+              <p class="step-label">Community</p>
+              <h2>掲示板</h2>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <div class="screen-card">
+              <h3>投稿する</h3>
+              <label>名前<input type="text" id="postName" placeholder="例：横井" /></label>
+              <label>
+                カテゴリ
+                <select id="postCategory">
+                  <option value="今日の記録">今日の記録</option>
+                  <option value="食事相談">食事相談</option>
+                  <option value="筋トレ相談">筋トレ相談</option>
+                  <option value="モチベーション">モチベーション</option>
+                </select>
+              </label>
+              <label>投稿内容<textarea id="postContent" placeholder="例：今日は胸トレをしました。食事管理が少し難しいです。"></textarea></label>
+              <button class="primary-btn" id="addPostButton">投稿する</button>
+            </div>
+
+            <div class="screen-card">
+              <h3>投稿一覧</h3>
+              <div id="postList" class="list-area"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
